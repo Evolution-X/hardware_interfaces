@@ -16,6 +16,8 @@
 
 #include <memory.h>
 
+#include <algorithm>
+
 #define LOG_TAG "EffectHAL"
 #define ATRACE_TAG ATRACE_TAG_AUDIO
 
@@ -941,7 +943,8 @@ Return<void> Effect::command(uint32_t commandId, const hidl_vec<uint8_t>& data,
     }
     hidl_vec<uint8_t> result;
     if (status == OK && resultPtr != NULL) {
-        result.setToExternal(&halResult[0], halResultSize);
+        // Some legacy effects overreport the reply size. Only expose allocated bytes.
+        result.setToExternal(&halResult[0], std::min(halResultSize, resultMaxSize));
     }
     _hidl_cb(status, result);
     return Void();
