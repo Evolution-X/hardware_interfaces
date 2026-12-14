@@ -184,9 +184,10 @@ Return<Result> DownmixEffect::setType(IDownmixEffect::Type preset) {
 }
 
 Return<void> DownmixEffect::getType(getType_cb _hidl_cb) {
-    downmix_type_t halPreset = DOWNMIX_TYPE_INVALID;
+    // The legacy downmixer returns an int16_t even for a 32-bit request.
+    downmix_type_t halPreset{};
     Result retval = mEffect->getParam(DOWNMIX_PARAM_TYPE, halPreset);
-    _hidl_cb(retval, Type(halPreset));
+    _hidl_cb(retval, Type(retval == Result::OK ? halPreset : DOWNMIX_TYPE_INVALID));
     return Void();
 }
 
