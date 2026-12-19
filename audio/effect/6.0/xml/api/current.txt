@@ -164,6 +164,8 @@ package audio.effects.V6_0 {
     enum_constant public static final audio.effects.V6_0.StreamOutputType enforced_audible;
     enum_constant public static final audio.effects.V6_0.StreamOutputType music;
     enum_constant public static final audio.effects.V6_0.StreamOutputType notification;
+    enum_constant public static final audio.effects.V6_0.StreamOutputType patch;
+    enum_constant public static final audio.effects.V6_0.StreamOutputType rerouting;
     enum_constant public static final audio.effects.V6_0.StreamOutputType ring;
     enum_constant public static final audio.effects.V6_0.StreamOutputType system;
     enum_constant public static final audio.effects.V6_0.StreamOutputType tts;

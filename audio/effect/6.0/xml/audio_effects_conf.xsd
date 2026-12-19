@@ -53,6 +53,8 @@
       <xs:enumeration value="dtmf"/>
       <xs:enumeration value="tts"/>
       <xs:enumeration value="assistant"/>
+      <xs:enumeration value="patch"/>
+      <xs:enumeration value="rerouting"/>
     </xs:restriction>
   </xs:simpleType>
   <xs:simpleType name="relativePathType">
