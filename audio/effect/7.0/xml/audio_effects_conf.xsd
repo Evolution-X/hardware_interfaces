@@ -187,11 +187,18 @@
       <xs:element name="effectProxy" type="aec:effectProxyType" minOccurs="0" maxOccurs="unbounded"/>
     </xs:choice>
   </xs:complexType>
+  <xs:simpleType name="usageFilter">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="game"/>
+      <xs:enumeration value="non_game"/>
+    </xs:restriction>
+  </xs:simpleType>
   <xs:complexType name="streamProcessingType">
     <xs:sequence>
       <xs:element name="apply" minOccurs="0" maxOccurs="unbounded">
         <xs:complexType>
           <xs:attribute name="effect" type="xs:string" use="required"/>
+          <xs:attribute name="usage" type="aec:usageFilter"/>
         </xs:complexType>
       </xs:element>
     </xs:sequence>
@@ -225,6 +232,9 @@
         output stream. Valid output stream types are listed in "streamOutputType".
         Each stream element contains a list of "apply" elements. The value of the
         "effect" attr must correspond to the name of an "effect" element.
+        Only music postprocessing accepts the optional usage filter on apply.
+        Use game for AUDIO_USAGE_GAME or non_game for all other usages.
+        An omitted filter matches both.
         Example:
         <stream type="music">
             <apply effect="effect1"/>
