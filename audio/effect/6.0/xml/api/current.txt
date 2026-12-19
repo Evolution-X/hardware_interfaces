@@ -192,7 +192,15 @@ package audio.effects.V6_0 {
   public static class StreamProcessingType.Apply {
     ctor public StreamProcessingType.Apply();
     method public String getEffect();
+    method public audio.effects.V6_0.UsageFilter getUsage();
     method public void setEffect(String);
+    method public void setUsage(audio.effects.V6_0.UsageFilter);
+  }
+
+  public enum UsageFilter {
+    method public String getRawName();
+    enum_constant public static final audio.effects.V6_0.UsageFilter game;
+    enum_constant public static final audio.effects.V6_0.UsageFilter non_game;
   }
 
   public enum VersionType {
