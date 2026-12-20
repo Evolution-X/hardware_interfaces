@@ -87,7 +87,7 @@ class BluetoothAudioCodecs {
     static bool ContainedInBitmask(const T& bitmask, const T& target);
     static bool IsSingleBit(uint32_t bitmasks, uint32_t bitfield);
     static bool IsOffloadSbcConfigurationValid(
-            const CodecConfiguration::CodecSpecific& codec_specific);
+            const SessionType& session_type, const CodecConfiguration::CodecSpecific& codec_specific);
     static bool IsOffloadAacConfigurationValid(
             const CodecConfiguration::CodecSpecific& codec_specific);
     static bool IsOffloadLdacConfigurationValid(
