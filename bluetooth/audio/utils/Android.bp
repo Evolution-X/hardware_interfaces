@@ -35,6 +35,13 @@ cc_library_shared {
 
 cc_library_shared {
     name: "libbluetooth_audio_session_aidl",
+    cflags: select(soong_config_variable("bluetooth", "a2dp_sbc_encoder_sample_rates"), {
+        any @ rates: ["-DA2DP_SBC_ENCODER_SAMPLE_RATES=" + rates],
+        default: ["-DA2DP_SBC_ENCODER_SAMPLE_RATES=44100"],
+    }) + select(soong_config_variable("bluetooth", "a2dp_sbc_encoder_channel_modes"), {
+        any @ modes: ["-DA2DP_SBC_ENCODER_CHANNEL_MODES=" + modes],
+        default: [],
+    }),
     vendor_available: true,
     host_supported: true,
     srcs: [

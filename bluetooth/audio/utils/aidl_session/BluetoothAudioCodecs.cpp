@@ -59,6 +59,22 @@ static const SbcCapabilities kDefaultOffloadSbcCapability = {
         .minBitpool = 2,
         .maxBitpool = 53};
 
+static const SbcCapabilities& getOffloadSbcCapability(SessionType session_type) {
+    if (session_type != SessionType::A2DP_HARDWARE_OFFLOAD_ENCODING_DATAPATH) {
+        return kDefaultOffloadSbcCapability;
+    }
+    static const SbcCapabilities encoder = [] {
+        auto caps = kDefaultOffloadSbcCapability;
+        caps.sampleRateHz = {A2DP_SBC_ENCODER_SAMPLE_RATES};
+#ifdef A2DP_SBC_ENCODER_CHANNEL_MODES
+        using enum SbcChannelMode;
+        caps.channelMode = {A2DP_SBC_ENCODER_CHANNEL_MODES};
+#endif
+        return caps;
+    }();
+    return encoder;
+}
+
 static const AacCapabilities kDefaultOffloadAacCapability = {
         .objectType = {AacObjectType::MPEG2_LC},
         .sampleRateHz = {44100, 48000},
@@ -109,7 +125,7 @@ bool BluetoothAudioCodecs::ContainedInVector(const std::vector<T>& vector,
 }
 
 bool BluetoothAudioCodecs::IsOffloadSbcConfigurationValid(
-        const CodecConfiguration::CodecSpecific& codec_specific) {
+        const SessionType& session_type, const CodecConfiguration::CodecSpecific& codec_specific) {
     if (codec_specific.getTag() != CodecConfiguration::CodecSpecific::sbcConfig) {
         LOG(WARNING) << __func__ << ": Invalid CodecSpecific=" << codec_specific.toString();
         return false;
@@ -117,15 +133,16 @@ bool BluetoothAudioCodecs::IsOffloadSbcConfigurationValid(
     const SbcConfiguration sbc_data =
             codec_specific.get<CodecConfiguration::CodecSpecific::sbcConfig>();
 
-    if (ContainedInVector(kDefaultOffloadSbcCapability.sampleRateHz, sbc_data.sampleRateHz) &&
-        ContainedInVector(kDefaultOffloadSbcCapability.blockLength, sbc_data.blockLength) &&
-        ContainedInVector(kDefaultOffloadSbcCapability.numSubbands, sbc_data.numSubbands) &&
-        ContainedInVector(kDefaultOffloadSbcCapability.bitsPerSample, sbc_data.bitsPerSample) &&
-        ContainedInVector(kDefaultOffloadSbcCapability.channelMode, sbc_data.channelMode) &&
-        ContainedInVector(kDefaultOffloadSbcCapability.allocMethod, sbc_data.allocMethod) &&
+    const auto& caps = getOffloadSbcCapability(session_type);
+    if (ContainedInVector(caps.sampleRateHz, sbc_data.sampleRateHz) &&
+        ContainedInVector(caps.blockLength, sbc_data.blockLength) &&
+        ContainedInVector(caps.numSubbands, sbc_data.numSubbands) &&
+        ContainedInVector(caps.bitsPerSample, sbc_data.bitsPerSample) &&
+        ContainedInVector(caps.channelMode, sbc_data.channelMode) &&
+        ContainedInVector(caps.allocMethod, sbc_data.allocMethod) &&
         sbc_data.minBitpool <= sbc_data.maxBitpool &&
-        kDefaultOffloadSbcCapability.minBitpool <= sbc_data.minBitpool &&
-        kDefaultOffloadSbcCapability.maxBitpool >= sbc_data.maxBitpool) {
+        caps.minBitpool <= sbc_data.minBitpool &&
+        caps.maxBitpool >= sbc_data.maxBitpool) {
         return true;
     }
     LOG(WARNING) << __func__ << ": Unsupported CodecSpecific=" << codec_specific.toString();
@@ -245,7 +262,7 @@ std::vector<CodecCapabilities> BluetoothAudioCodecs::GetA2dpOffloadCodecCapabili
         switch (codec_capability.codecType) {
             case CodecType::SBC:
                 codec_capability.capabilities.set<CodecCapabilities::Capabilities::sbcCapabilities>(
-                        kDefaultOffloadSbcCapability);
+                        getOffloadSbcCapability(session_type));
                 break;
             case CodecType::AAC:
                 codec_capability.capabilities.set<CodecCapabilities::Capabilities::aacCapabilities>(
@@ -307,7 +324,7 @@ bool BluetoothAudioCodecs::IsOffloadCodecConfigurationValid(
     const CodecConfiguration::CodecSpecific& codec_specific = codec_config.config;
     switch (codec_config.codecType) {
         case CodecType::SBC:
-            if (IsOffloadSbcConfigurationValid(codec_specific)) {
+            if (IsOffloadSbcConfigurationValid(session_type, codec_specific)) {
                 return true;
             }
             break;
