@@ -25,6 +25,7 @@
 #include <cutils/properties.h>
 #include <hidl/LegacySupport.h>
 #include <malloc.h>
+#include <signal.h>
 
 using android::status_t;
 using android::hardware::defaultLazyPassthroughServiceImplementation;
@@ -40,6 +41,10 @@ const bool kLazyService = false;
 int main()
 {
     ALOGI("CameraProvider@2.4 legacy service is starting.");
+
+    // HALs write their debug dump to a pipe. A reader that goes away must not kill the camera.
+    signal(SIGPIPE, SIG_IGN);
+
     // The camera HAL may communicate to other vendor components via
     // /dev/vndbinder
     android::ProcessState::initWithDriver("/dev/vndbinder");
